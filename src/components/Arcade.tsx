@@ -30,9 +30,9 @@ type Props = {
  */
 export function Arcade({ width, items, current, next, selected, onSelect }: Props) {
   const C = useTheme();
-  const gap = 6;
+  const gap = 4;
   const w = (width - gap * 4) / 5;
-  const h = Math.round(w * 1.78);
+  const h = Math.round(w * 1.9);
   const rise = w * 0.56;
 
   return (
@@ -80,11 +80,11 @@ export function Arcade({ width, items, current, next, selected, onSelect }: Prop
               {isSel && <Line x1={4} y1={h + 8} x2={w - 4} y2={h + 8} stroke={stroke} strokeWidth={2} strokeLinecap="round" />}
             </Svg>
 
-            <View style={[styles.content, { paddingTop: rise * 0.62 + 14, height: h }]}>
+            <View style={[styles.content, { paddingTop: rise * 0.62 + 10, height: h }]}>
               <Text style={[styles.ar, { color: isNow ? C.turquoise : C.gold }]} allowFontScaling={false}>
                 {it.ar}
               </Text>
-              <Text style={[styles.time, { color: C.bone }]} allowFontScaling={false}>
+              <Text style={[styles.time, { color: C.bone }]} allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit>
                 {it.time}
               </Text>
               {!!it.ampm && <Text style={[styles.ampm, { color: C.ash }]}>{it.ampm}</Text>}
@@ -101,9 +101,9 @@ export function Arcade({ width, items, current, next, selected, onSelect }: Prop
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignSelf: 'center' },
-  content: { alignItems: 'center', justifyContent: 'flex-start' },
-  ar: { fontFamily: F.arabicBold, fontSize: 14, lineHeight: 24 },
-  time: { fontFamily: F.display, fontSize: 17, lineHeight: 22, marginTop: 2 },
-  ampm: { fontFamily: F.mono, fontSize: 8, letterSpacing: 1, lineHeight: 10 },
-  en: { fontFamily: F.mono, fontSize: 8, letterSpacing: 1.2, marginTop: 'auto', marginBottom: 10 },
+  content: { alignItems: 'center', justifyContent: 'flex-start', paddingHorizontal: 5 },
+  ar: { fontFamily: F.arabicBold, fontSize: 18, lineHeight: 30 },
+  time: { fontFamily: F.display, fontSize: 22, lineHeight: 27, marginTop: 1 },
+  ampm: { fontFamily: F.monoMedium, fontSize: 10, letterSpacing: 1, lineHeight: 13 },
+  en: { fontFamily: F.monoMedium, fontSize: 9.5, letterSpacing: 0.8, marginTop: 'auto', marginBottom: 10 },
 });

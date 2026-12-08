@@ -122,7 +122,7 @@ export default function TimesScreen() {
         ) : (
           <>
             <Arcade
-              width={width - 32}
+              width={width - 20}
               items={items}
               current={m?.current ?? null}
               next={m?.next ?? 'fajr'}
@@ -223,12 +223,12 @@ const makeStyles = (C: Palette) =>
     hijriAr: { fontFamily: F.arabicBold, fontSize: 24, lineHeight: 42, color: C.gold, marginTop: 4 },
     hijriEn: { fontFamily: F.display, fontSize: 18, color: C.bone, letterSpacing: 0.3 },
     ah: { fontFamily: F.mono, fontSize: 11, color: C.ash },
-    civil: { fontFamily: F.mono, fontSize: 9.5, letterSpacing: 1.6, color: C.ash, marginTop: 8 },
+    civil: { fontFamily: F.mono, fontSize: 11, letterSpacing: 1.6, color: C.ash, marginTop: 8 },
 
     countdown: { alignItems: 'center' },
     nextAr: { fontFamily: F.arabicBold, fontSize: 26, lineHeight: 44, color: C.gold },
     timer: { fontFamily: F.mono, fontSize: 36, lineHeight: 42, color: C.bone, letterSpacing: 1 },
-    until: { fontFamily: F.monoMedium, fontSize: 9.5, letterSpacing: 2, color: C.ash, marginTop: 4 },
+    until: { fontFamily: F.monoMedium, fontSize: 11, letterSpacing: 2, color: C.ash, marginTop: 4 },
 
     inscription: {
       marginTop: 18,
@@ -245,13 +245,13 @@ const makeStyles = (C: Palette) =>
     track: { height: 3, backgroundColor: C.goldDim, marginTop: 8 },
     trackFill: { height: 3 },
     inscRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
-    inscMeta: { fontFamily: F.mono, fontSize: 10, letterSpacing: 1.2, color: C.boneMuted },
+    inscMeta: { fontFamily: F.mono, fontSize: 12, letterSpacing: 1.2, color: C.boneMuted },
 
     ledger: { flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: 16, marginTop: 16 },
     ledgerItem: { alignItems: 'center', flex: 1 },
-    ledgerLabel: { fontFamily: F.mono, fontSize: 8.5, letterSpacing: 1.8, color: C.ash },
-    ledgerValue: { fontFamily: F.display, fontSize: 15, color: C.bone, marginTop: 4 },
-    method: { fontFamily: F.mono, fontSize: 9, letterSpacing: 0.8, color: C.ash, textAlign: 'center', marginTop: 18, paddingHorizontal: 24 },
+    ledgerLabel: { fontFamily: F.mono, fontSize: 10, letterSpacing: 1.8, color: C.ash },
+    ledgerValue: { fontFamily: F.display, fontSize: 18, color: C.bone, marginTop: 4 },
+    method: { fontFamily: F.mono, fontSize: 10.5, letterSpacing: 0.8, color: C.ash, textAlign: 'center', marginTop: 18, paddingHorizontal: 24 },
 
     denied: { alignItems: 'center', paddingHorizontal: 40, marginTop: 8 },
     deniedText: { fontFamily: F.display, fontSize: 17, lineHeight: 26, color: C.bone, textAlign: 'center' },

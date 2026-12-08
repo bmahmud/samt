@@ -49,6 +49,9 @@ function Shell() {
             <TabTrigger name="times" href="/" asChild>
               <SillButton ar="مواقيت" label="TIMES" />
             </TabTrigger>
+            <TabTrigger name="almanac" href="/almanac" asChild>
+              <SillButton ar="التقويم" label="ALMANAC" />
+            </TabTrigger>
             <TabTrigger name="qibla" href="/qibla" asChild>
               <SillButton ar="القبلة" label="QIBLA" />
             </TabTrigger>

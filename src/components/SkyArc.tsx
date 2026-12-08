@@ -115,7 +115,7 @@ export function SkyArc({ width, times, now, current, moonPhase, children }: Prop
             y={ly}
             fill={isNow ? C.turquoise : m.prayer ? C.boneMuted : C.ash}
             fontFamily={F.mono}
-            fontSize={8.5}
+            fontSize={10}
             letterSpacing={1}
             textAnchor={anchor}
           >

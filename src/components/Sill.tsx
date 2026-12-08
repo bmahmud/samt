@@ -74,5 +74,5 @@ const styles = StyleSheet.create({
   button: { flex: 1, alignItems: 'center', paddingTop: 6, paddingBottom: 2, minHeight: 52 },
   finial: { position: 'absolute', top: -11, width: 9, height: 9 },
   ar: { fontFamily: F.arabic, fontSize: 14, lineHeight: 22 },
-  label: { fontFamily: F.monoMedium, fontSize: 9.5, letterSpacing: 2.4 },
+  label: { fontFamily: F.monoMedium, fontSize: 10, letterSpacing: 1.8 },
 });
