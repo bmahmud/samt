@@ -39,7 +39,17 @@
       ],
       "expo-font",
       "expo-router",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-notifications",
+        {
+          "color": "#c6a15a",
+          "sounds": [
+            "./assets/sounds/samt_silence.wav"
+          ],
+          "enableRemoteNotifications": false
+        }
+      ]
     ],
     "extra": {
       "eas": {

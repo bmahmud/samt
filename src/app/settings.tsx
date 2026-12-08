@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { ClipPath, Defs, Line, Path, Polygon, Rect } from 'react-native-svg';
+import { AlertPicker } from '../components/AlertMode';
 import { Screen } from '../components/Screen';
 import { HIJRI_MONTHS_EN, toHijri } from '../lib/hijri';
-import { autoMethod, dayTimes, formatClock, METHODS, type MethodSetting } from '../lib/prayer';
+import { ALERT_MODES, useSetAlert } from '../lib/alerts';
+import { autoMethod, dayTimes, formatClock, METHODS, type MethodSetting, PRAYERS } from '../lib/prayer';
 import { useLocation } from '../state/location';
 import { type Settings, type ThemeSetting, useSettings } from '../state/settings';
 import { useTheme } from '../theme/ThemeProvider';
@@ -18,6 +20,7 @@ export default function SettingsScreen() {
   const C = useTheme();
   const s = useMemo(() => makeStyles(C), [C]);
   const { settings, update } = useSettings();
+  const setAlert = useSetAlert();
   const { coords, place } = useLocation();
   const today = new Date();
   const h24 = settings.clock === '24h';
@@ -60,6 +63,36 @@ export default function SettingsScreen() {
               : settings.theme === 'night'
                 ? 'Lapis and gold, always. Easy on the eyes for Fajr and Isha.'
                 : 'Limestone and lapis, always. Most legible in daylight.'}
+          </Text>
+        </Plate>
+
+        <Plate s={s} label="ALERTS">
+          <View style={s.alertRow}>
+            <View style={s.alertName} />
+            <View style={s.alertCols}>
+              {ALERT_MODES.map((m) => (
+                <Text key={m.key} style={s.alertCol}>
+                  {m.label}
+                </Text>
+              ))}
+            </View>
+          </View>
+          {PRAYERS.map((p) => (
+            <View key={p.key} style={s.alertRow}>
+              <View style={s.alertName}>
+                <Text style={s.alertAr} allowFontScaling={false}>
+                  {p.ar}
+                </Text>
+                <Text style={s.alertEn}>{p.en.toUpperCase()}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <AlertPicker compact value={settings.alerts[p.key]} onChange={(m) => setAlert(p.key, m)} />
+              </View>
+            </View>
+          ))}
+          <Text style={s.hint}>
+            Silent shows a quiet banner. Your choice is marked on each arch of the Times screen. The full adhan is coming
+            later.
           </Text>
         </Plate>
 
@@ -298,6 +331,12 @@ const makeStyles = (C: Palette) => {
     hint: { fontFamily: F.display, fontSize: 13, lineHeight: 19, color: C.boneMuted, marginTop: 12 },
     preview: { fontFamily: F.display, fontSize: 17, color: C.bone, marginTop: 12 },
 
+    alertRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
+    alertName: { width: 72 },
+    alertCols: { flex: 1, flexDirection: 'row' },
+    alertCol: { flex: 1, textAlign: 'center', fontFamily: F.monoMedium, fontSize: 8.5, letterSpacing: 0.6, color: C.ash, marginBottom: -2 },
+    alertAr: { fontFamily: F.arabicBold, fontSize: 17, lineHeight: 28, color: C.gold },
+    alertEn: { fontFamily: F.monoMedium, fontSize: 9.5, letterSpacing: 1.2, color: C.boneMuted },
     row2: { flexDirection: 'row', gap: 12 },
     row3: { flexDirection: 'row', gap: 10 },
     row5: { flexDirection: 'row', gap: 6 },

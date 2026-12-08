@@ -2,6 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Polygon } from 'react-native-svg';
 import type { PrayerKey } from '../lib/prayer';
+import type { AlertMode } from '../state/settings';
+import { ModeGlyph } from './AlertMode';
 import { useTheme } from '../theme/ThemeProvider';
 import { archPath, F } from '../theme/tokens';
 
@@ -12,6 +14,7 @@ export type ArcadeItem = {
   time: string;
   ampm: string;
   past: boolean;
+  alert: AlertMode;
 };
 
 type Props = {
@@ -88,6 +91,9 @@ export function Arcade({ width, items, current, next, selected, onSelect }: Prop
                 {it.time}
               </Text>
               {!!it.ampm && <Text style={[styles.ampm, { color: C.ash }]}>{it.ampm}</Text>}
+              <View style={styles.glyph}>
+                {it.alert !== 'off' && <ModeGlyph mode={it.alert} color={isNow ? C.turquoise : C.gold} size={9} />}
+              </View>
               <Text style={[styles.en, { color: isNow ? C.turquoise : C.boneMuted }]} allowFontScaling={false}>
                 {it.en.toUpperCase()}
               </Text>
@@ -105,5 +111,6 @@ const styles = StyleSheet.create({
   ar: { fontFamily: F.arabicBold, fontSize: 18, lineHeight: 30 },
   time: { fontFamily: F.display, fontSize: 22, lineHeight: 27, marginTop: 1 },
   ampm: { fontFamily: F.monoMedium, fontSize: 10, letterSpacing: 1, lineHeight: 13 },
-  en: { fontFamily: F.monoMedium, fontSize: 9.5, letterSpacing: 0.8, marginTop: 'auto', marginBottom: 10 },
+  glyph: { height: 10, marginTop: 'auto', marginBottom: 3 },
+  en: { fontFamily: F.monoMedium, fontSize: 9.5, letterSpacing: 0.8, marginBottom: 10 },
 });

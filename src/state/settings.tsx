@@ -1,8 +1,11 @@
 import Storage from 'expo-sqlite/kv-store';
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import type { MadhabSetting, MethodSetting } from '../lib/prayer';
+import type { MadhabSetting, MethodSetting, PrayerKey } from '../lib/prayer';
 
 export type ThemeSetting = 'auto' | 'night' | 'dawn';
+/** How a prayer announces itself. The adhan itself comes later. */
+export type AlertMode = 'off' | 'silent' | 'vibrate' | 'tone';
+export type Alerts = Record<PrayerKey, AlertMode>;
 
 export type Settings = {
   theme: ThemeSetting;
@@ -11,6 +14,7 @@ export type Settings = {
   units: 'mi' | 'km';
   clock: '12h' | '24h';
   hijriOffset: number; // −2 … +2 days
+  alerts: Alerts;
 };
 
 const DEFAULTS: Settings = {
@@ -20,6 +24,7 @@ const DEFAULTS: Settings = {
   units: 'mi',
   clock: '12h',
   hijriOffset: 0,
+  alerts: { fajr: 'off', dhuhr: 'off', asr: 'off', maghrib: 'off', isha: 'off' },
 };
 
 const KEY = 'samt.settings.v1';
@@ -27,7 +32,9 @@ const KEY = 'samt.settings.v1';
 function load(): Settings {
   try {
     const raw = Storage.getItemSync(KEY);
-    return raw ? { ...DEFAULTS, ...JSON.parse(raw) } : DEFAULTS;
+    if (!raw) return DEFAULTS;
+    const saved = JSON.parse(raw);
+    return { ...DEFAULTS, ...saved, alerts: { ...DEFAULTS.alerts, ...saved.alerts } };
   } catch {
     return DEFAULTS;
   }

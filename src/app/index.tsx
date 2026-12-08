@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AlertPicker } from '../components/AlertMode';
 import { Arcade, type ArcadeItem } from '../components/Arcade';
 import { MoonGlyph } from '../components/MoonGlyph';
 import { Screen } from '../components/Screen';
@@ -16,9 +17,10 @@ import {
   METHODS,
   windowEnd,
 } from '../lib/prayer';
+import { useSetAlert } from '../lib/alerts';
 import { useNow } from '../lib/useNow';
 import { useLocation } from '../state/location';
-import { useSettings } from '../state/settings';
+import { type AlertMode, useSettings } from '../state/settings';
 import { useTheme } from '../theme/ThemeProvider';
 import { F, type Palette } from '../theme/tokens';
 
@@ -33,6 +35,7 @@ export default function TimesScreen() {
   const { settings } = useSettings();
   const { status, coords, place } = useLocation();
   const now = useNow(1000);
+  const setAlert = useSetAlert();
   const h24 = settings.clock === '24h';
   const cfg = { method: settings.method, madhab: settings.madhab };
 
@@ -63,9 +66,9 @@ export default function TimesScreen() {
     ? PRAYERS.map((p) => {
         const t = times.today[p.key];
         const c = formatClock(t, h24);
-        return { key: p.key, en: p.en, ar: p.ar, time: c.time, ampm: c.ampm, past: now >= windowEnd(p.key, times.today, times.tomorrowFajr) };
+        return { key: p.key, en: p.en, ar: p.ar, time: c.time, ampm: c.ampm, past: now >= windowEnd(p.key, times.today, times.tomorrowFajr), alert: settings.alerts[p.key] };
       })
-    : PRAYERS.map((p) => ({ key: p.key, en: p.en, ar: p.ar, time: '—', ampm: '', past: false }));
+    : PRAYERS.map((p) => ({ key: p.key, en: p.en, ar: p.ar, time: '—', ampm: '', past: false, alert: settings.alerts[p.key] }));
 
   const clock = (d: Date) => {
     const c = formatClock(d, h24);
@@ -77,9 +80,16 @@ export default function TimesScreen() {
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         {/* Colophon: the Hijri date as an inscription */}
         <View style={s.colophon} accessible accessibilityLabel={`${hijri.day} ${HIJRI_MONTHS_EN[hijri.month - 1]} ${hijri.year} AH`}>
+          {/* masthead: the name in both scripts, the moon between them */}
           <View style={s.moonRow}>
             <View style={[s.rule, { backgroundColor: C.goldDim }]} />
+            <Text style={s.brand} accessibilityRole="header">
+              SAMT
+            </Text>
             <MoonGlyph phase={phase} size={26} />
+            <Text style={s.brandAr} allowFontScaling={false}>
+              سَمْت
+            </Text>
             <View style={[s.rule, { backgroundColor: C.goldDim }]} />
           </View>
           <Text style={s.hijriAr} allowFontScaling={false}>
@@ -142,6 +152,8 @@ export default function TimesScreen() {
                 now={now}
                 isNow={selected === m.current}
                 clock={clock}
+                alert={settings.alerts[selected]}
+                onAlert={(mode) => setAlert(selected, mode)}
               />
             )}
 
@@ -177,8 +189,10 @@ function Inscription(props: {
   now: Date;
   isNow: boolean;
   clock: (d: Date) => string;
+  alert: AlertMode;
+  onAlert: (m: AlertMode) => void;
 }) {
-  const { s, C, prayer, start, end, now, isNow, clock } = props;
+  const { s, C, prayer, start, end, now, isNow, clock, alert, onAlert } = props;
   const info = PRAYERS.find((p) => p.key === prayer)!;
   const total = end.getTime() - start.getTime();
   const done = Math.min(1, Math.max(0, (now.getTime() - start.getTime()) / total));
@@ -201,6 +215,8 @@ function Inscription(props: {
         </Text>
         <Text style={s.inscMeta}>{clock(end)}</Text>
       </View>
+      <Text style={s.alertLabel}>ALERT AT {info.en.toUpperCase()}</Text>
+      <AlertPicker value={alert} onChange={onAlert} />
     </View>
   );
 }
@@ -219,6 +235,8 @@ const makeStyles = (C: Palette) =>
     scroll: { paddingBottom: 32 },
     colophon: { alignItems: 'center', paddingTop: 12, paddingHorizontal: 24 },
     moonRow: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'stretch' },
+    brand: { fontFamily: F.display, fontSize: 15, letterSpacing: 6, color: C.bone, marginRight: -6 },
+    brandAr: { fontFamily: F.arabicBold, fontSize: 20, lineHeight: 34, color: C.gold },
     rule: { flex: 1, height: StyleSheet.hairlineWidth * 2 },
     hijriAr: { fontFamily: F.arabicBold, fontSize: 24, lineHeight: 42, color: C.gold, marginTop: 4 },
     hijriEn: { fontFamily: F.display, fontSize: 18, color: C.bone, letterSpacing: 0.3 },
@@ -245,6 +263,7 @@ const makeStyles = (C: Palette) =>
     track: { height: 3, backgroundColor: C.goldDim, marginTop: 8 },
     trackFill: { height: 3 },
     inscRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
+    alertLabel: { fontFamily: F.monoMedium, fontSize: 10, letterSpacing: 1.8, color: C.ash, marginTop: 16, marginBottom: 8 },
     inscMeta: { fontFamily: F.mono, fontSize: 12, letterSpacing: 1.2, color: C.boneMuted },
 
     ledger: { flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: 16, marginTop: 16 },

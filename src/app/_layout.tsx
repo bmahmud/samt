@@ -8,6 +8,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SillBar, SillButton } from '../components/Sill';
+import { useAlertScheduler } from '../lib/alerts';
 import { LocationProvider } from '../state/location';
 import { SettingsProvider } from '../state/settings';
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider';
@@ -39,6 +40,7 @@ export default function RootLayout() {
 
 function Shell() {
   const C = useTheme();
+  useAlertScheduler();
   return (
     <View style={[styles.root, { backgroundColor: C.wall }]}>
       <StatusBar style={C.statusBar} />
