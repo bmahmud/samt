@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.bilal.samt",
@@ -15,7 +15,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#071117",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -34,16 +34,19 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Samt uses your location to calculate the direction of the Qibla."
+          "locationWhenInUsePermission": "Samt uses your location to find the direction of the Qibla and to calculate prayer times."
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-router",
+      "expo-sqlite"
     ],
     "extra": {
       "eas": {
         "projectId": "2d80fd64-d83a-4b3a-892a-1e66ba05941c"
       }
     },
-    "owner": "bm77"
+    "owner": "bm77",
+    "scheme": "samt"
   }
 }

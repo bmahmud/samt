@@ -11,7 +11,8 @@ import Svg, {
   Rect,
   Stop,
 } from 'react-native-svg';
-import { archPath, C } from './theme';
+import { useTheme } from '../theme/ThemeProvider';
+import { archPath } from '../theme/tokens';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -31,6 +32,7 @@ export function nicheGeometry(width: number, height: number) {
 
 /** Full-screen wall: lapis-black with a faint tiled khatam (8-point star) lattice. */
 export function Wall({ width, height }: { width: number; height: number }) {
+  const C = useTheme();
   const t = 46; // tile
   const m = t / 2;
   const r = t * 0.36;
@@ -51,15 +53,15 @@ export function Wall({ width, height }: { width: number; height: number }) {
         </LinearGradient>
         <RadialGradient id="vignette" cx="50%" cy="45%" r="75%">
           <Stop offset="0.55" stopColor="#000" stopOpacity={0} />
-          <Stop offset="1" stopColor="#000" stopOpacity={0.55} />
+          <Stop offset="1" stopColor="#000" stopOpacity={C.vignette} />
         </RadialGradient>
         <Pattern id="khatam" patternUnits="userSpaceOnUse" width={t} height={t}>
-          <Polygon points={sq(0)} fill="none" stroke={C.gold} strokeOpacity={0.09} strokeWidth={0.8} />
-          <Polygon points={sq(45)} fill="none" stroke={C.gold} strokeOpacity={0.09} strokeWidth={0.8} />
-          <Line x1={m} y1={0} x2={m} y2={m - r} stroke={C.gold} strokeOpacity={0.07} strokeWidth={0.8} />
-          <Line x1={m} y1={t} x2={m} y2={m + r} stroke={C.gold} strokeOpacity={0.07} strokeWidth={0.8} />
-          <Line x1={0} y1={m} x2={m - r} y2={m} stroke={C.gold} strokeOpacity={0.07} strokeWidth={0.8} />
-          <Line x1={t} y1={m} x2={m + r} y2={m} stroke={C.gold} strokeOpacity={0.07} strokeWidth={0.8} />
+          <Polygon points={sq(0)} fill="none" stroke={C.gold} strokeOpacity={C.patternOpacity} strokeWidth={0.8} />
+          <Polygon points={sq(45)} fill="none" stroke={C.gold} strokeOpacity={C.patternOpacity} strokeWidth={0.8} />
+          <Line x1={m} y1={0} x2={m} y2={m - r} stroke={C.gold} strokeOpacity={C.patternOpacity * 0.8} strokeWidth={0.8} />
+          <Line x1={m} y1={t} x2={m} y2={m + r} stroke={C.gold} strokeOpacity={C.patternOpacity * 0.8} strokeWidth={0.8} />
+          <Line x1={0} y1={m} x2={m - r} y2={m} stroke={C.gold} strokeOpacity={C.patternOpacity * 0.8} strokeWidth={0.8} />
+          <Line x1={t} y1={m} x2={m + r} y2={m} stroke={C.gold} strokeOpacity={C.patternOpacity * 0.8} strokeWidth={0.8} />
         </Pattern>
       </Defs>
       <Rect width={width} height={height} fill="url(#wall)" />
@@ -80,6 +82,7 @@ type NicheProps = {
 
 /** The mihrab arch. Its apex is the direction the phone is pointing. */
 export function Niche({ width, height, draw, glow }: NicheProps) {
+  const C = useTheme();
   const g = nicheGeometry(width, height);
   const inset = 9;
   const outer = archPath(g.x, g.y, g.w, g.h, g.rise);

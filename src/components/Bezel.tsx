@@ -1,6 +1,7 @@
 import React from 'react';
 import Svg, { Circle, Path, Polygon } from 'react-native-svg';
-import { C, polar } from './theme';
+import { useTheme } from '../theme/ThemeProvider';
+import { polar } from '../theme/tokens';
 
 type Props = {
   size: number;
@@ -15,6 +16,7 @@ type Props = {
  * shrinks to nothing as you turn toward the Qibla.
  */
 export default function Bezel({ size, offset, aligned }: Props) {
+  const C = useTheme();
   const c = size / 2;
   const rTrack = c * 0.88;
   const accent = aligned ? C.turquoise : C.goldBright;

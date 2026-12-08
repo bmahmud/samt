@@ -10,7 +10,8 @@ import Svg, {
   Stop,
   Text as SvgText,
 } from 'react-native-svg';
-import { C, F, polar } from './theme';
+import { useTheme } from '../theme/ThemeProvider';
+import { F, polar } from '../theme/tokens';
 
 type Props = {
   size: number;
@@ -43,6 +44,7 @@ function squarePoints(cx: number, cy: number, r: number, deg: number) {
  * pointing at it from the centre.
  */
 function CompassDialBase({ size, qibla, aligned }: Props) {
+  const C = useTheme();
   const c = size / 2;
   const R = {
     track: c * 0.88, // Kaaba rides here (fixed bezel draws the turn arc on it)
@@ -148,10 +150,10 @@ function CompassDialBase({ size, qibla, aligned }: Props) {
           height={k}
           rx={1}
           fill={C.kaaba}
-          stroke={aligned ? C.turquoise : C.goldBright}
+          stroke={aligned ? C.turquoise : C.kiswah}
           strokeWidth={aligned ? 1.8 : 0.9}
         />
-        <Rect x={c - k / 2} y={c - R.track - k * 0.22} width={k} height={k * 0.13} fill={C.goldBright} />
+        <Rect x={c - k / 2} y={c - R.track - k * 0.22} width={k} height={k * 0.13} fill={C.kiswah} />
       </G>
     );
 
@@ -159,7 +161,7 @@ function CompassDialBase({ size, qibla, aligned }: Props) {
     <Svg width={size} height={size}>
       <Defs>
         <RadialGradient id="face" cx="50%" cy="42%" r="60%">
-          <Stop offset="0%" stopColor="#163541" />
+          <Stop offset="0%" stopColor={C.faceHi} />
           <Stop offset="70%" stopColor={C.face} />
           <Stop offset="100%" stopColor={C.faceEdge} />
         </RadialGradient>
