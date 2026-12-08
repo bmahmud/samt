@@ -24,6 +24,8 @@
       "package": "com.bilal.samt",
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION"
       ]
     },
@@ -57,6 +59,12 @@
       }
     },
     "owner": "bm77",
-    "scheme": "samt"
+    "scheme": "samt",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/2d80fd64-d83a-4b3a-892a-1e66ba05941c"
+    }
   }
 }
