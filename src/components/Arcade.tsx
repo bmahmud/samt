@@ -2,8 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Polygon } from 'react-native-svg';
 import type { PrayerKey } from '../lib/prayer';
-import type { AlertMode } from '../state/settings';
-import { ModeGlyph } from './AlertMode';
+import { type Alert, isOn } from '../state/settings';
+import { AlertGlyph } from './AlertMode';
 import { useTheme } from '../theme/ThemeProvider';
 import { archPath, F } from '../theme/tokens';
 
@@ -14,7 +14,7 @@ export type ArcadeItem = {
   time: string;
   ampm: string;
   past: boolean;
-  alert: AlertMode;
+  alert: Alert;
 };
 
 type Props = {
@@ -92,7 +92,7 @@ export function Arcade({ width, items, current, next, selected, onSelect }: Prop
               </Text>
               {!!it.ampm && <Text style={[styles.ampm, { color: C.ash }]}>{it.ampm}</Text>}
               <View style={styles.glyph}>
-                {it.alert !== 'off' && <ModeGlyph mode={it.alert} color={isNow ? C.turquoise : C.gold} size={9} />}
+                {isOn(it.alert) && <AlertGlyph alert={it.alert} color={isNow ? C.turquoise : C.gold} size={9} />}
               </View>
               <Text style={[styles.en, { color: isNow ? C.turquoise : C.boneMuted }]} allowFontScaling={false}>
                 {it.en.toUpperCase()}

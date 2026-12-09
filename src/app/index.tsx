@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { AlertPicker } from '../components/AlertMode';
+import { AlertToggles } from '../components/AlertMode';
 import { Arcade, type ArcadeItem } from '../components/Arcade';
 import { MoonGlyph } from '../components/MoonGlyph';
 import { Screen } from '../components/Screen';
@@ -17,10 +17,10 @@ import {
   METHODS,
   windowEnd,
 } from '../lib/prayer';
-import { useSetAlert } from '../lib/alerts';
+import { type AlertFlag, sendTestAlert, useToggleAlert } from '../lib/alerts';
 import { useNow } from '../lib/useNow';
 import { useLocation } from '../state/location';
-import { type AlertMode, useSettings } from '../state/settings';
+import { type Alert, useSettings } from '../state/settings';
 import { useTheme } from '../theme/ThemeProvider';
 import { F, type Palette } from '../theme/tokens';
 
@@ -35,7 +35,7 @@ export default function TimesScreen() {
   const { settings } = useSettings();
   const { status, coords, place } = useLocation();
   const now = useNow(1000);
-  const setAlert = useSetAlert();
+  const toggleAlert = useToggleAlert();
   const h24 = settings.clock === '24h';
   const cfg = { method: settings.method, madhab: settings.madhab };
 
@@ -153,7 +153,8 @@ export default function TimesScreen() {
                 isNow={selected === m.current}
                 clock={clock}
                 alert={settings.alerts[selected]}
-                onAlert={(mode) => setAlert(selected, mode)}
+                onToggle={(f) => toggleAlert(selected, f)}
+                onTest={() => sendTestAlert(selected, settings.alerts[selected], h24)}
               />
             )}
 
@@ -189,10 +190,11 @@ function Inscription(props: {
   now: Date;
   isNow: boolean;
   clock: (d: Date) => string;
-  alert: AlertMode;
-  onAlert: (m: AlertMode) => void;
+  alert: Alert;
+  onToggle: (f: AlertFlag) => void;
+  onTest: () => void;
 }) {
-  const { s, C, prayer, start, end, now, isNow, clock, alert, onAlert } = props;
+  const { s, C, prayer, start, end, now, isNow, clock, alert, onToggle, onTest } = props;
   const info = PRAYERS.find((p) => p.key === prayer)!;
   const total = end.getTime() - start.getTime();
   const done = Math.min(1, Math.max(0, (now.getTime() - start.getTime()) / total));
@@ -216,7 +218,7 @@ function Inscription(props: {
         <Text style={s.inscMeta}>{clock(end)}</Text>
       </View>
       <Text style={s.alertLabel}>ALERT AT {info.en.toUpperCase()}</Text>
-      <AlertPicker value={alert} onChange={onAlert} />
+      <AlertToggles value={alert} onToggle={onToggle} onTest={onTest} />
     </View>
   );
 }

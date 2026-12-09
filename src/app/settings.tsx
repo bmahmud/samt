@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { ClipPath, Defs, Line, Path, Polygon, Rect } from 'react-native-svg';
-import { AlertPicker } from '../components/AlertMode';
+import { AlertToggles, describeAlert } from '../components/AlertMode';
 import { Screen } from '../components/Screen';
 import { HIJRI_MONTHS_EN, toHijri } from '../lib/hijri';
-import { ALERT_MODES, useSetAlert } from '../lib/alerts';
+import { ALERT_FLAGS, sendTestAlert, useToggleAlert } from '../lib/alerts';
 import { autoMethod, dayTimes, formatClock, METHODS, type MethodSetting, PRAYERS } from '../lib/prayer';
 import { useLocation } from '../state/location';
 import { type Settings, type ThemeSetting, useSettings } from '../state/settings';
@@ -20,7 +20,7 @@ export default function SettingsScreen() {
   const C = useTheme();
   const s = useMemo(() => makeStyles(C), [C]);
   const { settings, update } = useSettings();
-  const setAlert = useSetAlert();
+  const toggleAlert = useToggleAlert();
   const { coords, place } = useLocation();
   const today = new Date();
   const h24 = settings.clock === '24h';
@@ -70,7 +70,7 @@ export default function SettingsScreen() {
           <View style={s.alertRow}>
             <View style={s.alertName} />
             <View style={s.alertCols}>
-              {ALERT_MODES.map((m) => (
+              {ALERT_FLAGS.map((m) => (
                 <Text key={m.key} style={s.alertCol}>
                   {m.label}
                 </Text>
@@ -86,13 +86,24 @@ export default function SettingsScreen() {
                 <Text style={s.alertEn}>{p.en.toUpperCase()}</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <AlertPicker compact value={settings.alerts[p.key]} onChange={(m) => setAlert(p.key, m)} />
+                <AlertToggles compact value={settings.alerts[p.key]} onToggle={(f) => toggleAlert(p.key, f)} />
               </View>
+              <Pressable
+                onPress={() => sendTestAlert(p.key, settings.alerts[p.key], h24)}
+                accessibilityRole="button"
+                accessibilityLabel={`Test ${p.en} alert: ${describeAlert(settings.alerts[p.key])}`}
+                style={({ pressed }) => [s.alertTest, pressed && { opacity: 0.5 }]}
+              >
+                <Svg width={9} height={10}>
+                  <Polygon points="0,0 9,5 0,10" fill={C.gold} fillOpacity={settings.alerts[p.key].banner ? 1 : 0.3} />
+                </Svg>
+              </Pressable>
             </View>
           ))}
           <Text style={s.hint}>
-            Silent shows a quiet banner. Your choice is marked on each arch of the Times screen. The full adhan is coming
-            later.
+            Combine freely: Banner alone is quiet; Vibrate buzzes; Tone plays the Samt chime. Vibrate and Tone always come
+            with a banner. ▶ sends a test in 5 seconds — lock the phone to feel it as it will arrive. On iPhone the ring
+            switch must be on to hear Tone.
           </Text>
         </Plate>
 
@@ -333,7 +344,8 @@ const makeStyles = (C: Palette) => {
 
     alertRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
     alertName: { width: 72 },
-    alertCols: { flex: 1, flexDirection: 'row' },
+    alertCols: { flex: 1, flexDirection: 'row', marginRight: 36 },
+    alertTest: { width: 24, height: 44, alignItems: 'center', justifyContent: 'center' },
     alertCol: { flex: 1, textAlign: 'center', fontFamily: F.monoMedium, fontSize: 8.5, letterSpacing: 0.6, color: C.ash, marginBottom: -2 },
     alertAr: { fontFamily: F.arabicBold, fontSize: 17, lineHeight: 28, color: C.gold },
     alertEn: { fontFamily: F.monoMedium, fontSize: 9.5, letterSpacing: 1.2, color: C.boneMuted },

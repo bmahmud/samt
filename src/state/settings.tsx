@@ -3,9 +3,29 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 import type { MadhabSetting, MethodSetting, PrayerKey } from '../lib/prayer';
 
 export type ThemeSetting = 'auto' | 'night' | 'dawn';
-/** How a prayer announces itself. The adhan itself comes later. */
-export type AlertMode = 'off' | 'silent' | 'vibrate' | 'tone';
-export type Alerts = Record<PrayerKey, AlertMode>;
+/**
+ * How a prayer announces itself; any combination. Banner is the base: iOS can
+ * only buzz or chime as part of a visible notification. The adhan comes later.
+ */
+export type Alert = { banner: boolean; vibrate: boolean; tone: boolean };
+export type Alerts = Record<PrayerKey, Alert>;
+export const NO_ALERT: Alert = { banner: false, vibrate: false, tone: false };
+export const isOn = (a: Alert) => a.banner || a.vibrate || a.tone;
+
+/** Earlier builds stored one mode per prayer; carry those choices over. */
+function migrateAlert(v: unknown): Alert {
+  if (v && typeof v === 'object') return { ...NO_ALERT, ...(v as Partial<Alert>) };
+  switch (v) {
+    case 'silent':
+      return { banner: true, vibrate: false, tone: false };
+    case 'vibrate':
+      return { banner: true, vibrate: true, tone: false };
+    case 'tone':
+      return { banner: true, vibrate: false, tone: true };
+    default:
+      return NO_ALERT;
+  }
+}
 
 export type Settings = {
   theme: ThemeSetting;
@@ -24,7 +44,7 @@ const DEFAULTS: Settings = {
   units: 'mi',
   clock: '12h',
   hijriOffset: 0,
-  alerts: { fajr: 'off', dhuhr: 'off', asr: 'off', maghrib: 'off', isha: 'off' },
+  alerts: { fajr: NO_ALERT, dhuhr: NO_ALERT, asr: NO_ALERT, maghrib: NO_ALERT, isha: NO_ALERT },
 };
 
 const KEY = 'samt.settings.v1';
@@ -34,7 +54,9 @@ function load(): Settings {
     const raw = Storage.getItemSync(KEY);
     if (!raw) return DEFAULTS;
     const saved = JSON.parse(raw);
-    return { ...DEFAULTS, ...saved, alerts: { ...DEFAULTS.alerts, ...saved.alerts } };
+    const alerts = { ...DEFAULTS.alerts };
+    for (const k of Object.keys(alerts) as PrayerKey[]) alerts[k] = migrateAlert(saved.alerts?.[k]);
+    return { ...DEFAULTS, ...saved, alerts };
   } catch {
     return DEFAULTS;
   }

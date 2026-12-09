@@ -47,6 +47,7 @@
         {
           "color": "#c6a15a",
           "sounds": [
+            "./assets/sounds/samt_chime.wav",
             "./assets/sounds/samt_silence.wav"
           ],
           "enableRemoteNotifications": false
